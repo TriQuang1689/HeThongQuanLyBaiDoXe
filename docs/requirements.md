@@ -1,162 +1,201 @@
-# Yêu cầu nghiệp vụ — Hệ thống quản lý bãi đỗ xe
+Dưới đây là **bản chốt nghiệp vụ và thiết kế đề xuất** để nhóm dùng chung khi viết `.hpp` và `.cpp`. Bản này giữ phạm vi đã chọn: quản lý chỗ đỗ, xe vào/ra, tính phí, lịch sử, thống kê và lưu file; không có thẻ thành viên hay danh sách đen.
 
-Phiên bản: 1.0 · Ngày: 03/11/2026 · Đề tài 15
+**1. Quy tắc tính phí**
 
-Tài liệu thống nhất hành vi để nhóm thiết kế `.hpp`, triển khai `.cpp` và kiểm thử. Dựa trên phạm vi đã chốt trong nhóm; mức phí là dữ liệu mô phỏng của đồ án. Những chi tiết trước đây chưa xác định được quy định cụ thể trong bản này để có thể triển khai nhất quán. Đây không phải xác nhận phê duyệt của giảng viên.
+| Nội dung | Quy định |
+|---|---|
+| Xe máy — `Motorbike` | 5.000 đồng/giờ |
+| Ô tô — `Car` | 15.000 đồng/giờ |
+| Xe tải — `Truck` | 25.000 đồng/giờ |
+| Làm tròn | Làm tròn thời gian gửi lên theo giờ |
+| Thời gian tối thiểu tính tiền | 1 giờ |
+| Gửi qua đêm | Tính liên tục, không chia lại theo ngày |
+| Giờ ra trước giờ vào | Từ chối thao tác |
+| Thay đổi đơn giá | Vé đã tạo vẫn dùng đơn giá được lưu khi xe vào |
 
-## 1\. Phạm vi
+Với thời gian gửi tính bằng số giây nguyên:
 
-* Chương trình console C++, quản lý một bãi, một người vận hành tại một thời điểm.
-* Ba loại xe: Motorbike (xe máy), Car (ô tô), Truck (xe tải).
-* Sáu nhóm nghiệp vụ: chỗ đỗ; xe vào; xe ra; thành viên; danh sách đen; lịch sử và thống kê.
-* Lưu/đọc file là chức năng chung. Nhập biển số và thông tin xe trực tiếp trên console. Hệ thống chọn chỗ trống khi xe đến, tính phí theo từng lượt gửi và ghi nhận việc thu tiền sau khi nhân viên xác nhận. Thẻ thành viên có một mức ưu đãi chung là giảm 10% khi hợp lệ. Phiên bản đồ án không triển khai camera nhận diện biển số, đặt chỗ trước, thanh toán trực tuyến, vé tháng, phân hạng thành viên hoặc đăng nhập theo vai trò.
-* Nhân viên xác nhận đã thu tiền; chương trình chỉ ghi nhận, không xử lý giao dịch ngân hàng.
+```text
+Số giờ tính phí = max(1, sốGiây / 3600 + (sốGiây % 3600 != 0))
+Tiền gửi = Số giờ tính phí × Đơn giá trên vé
+```
 
-## 2\. Quy tắc chung
+Ví dụ với ô tô:
 
-|Mã|Quy tắc|
-|-|-|
-|BR01|Biển số được bỏ khoảng trắng, dấu `-`, dấu `.`, chuyển chữ ASCII thành chữ hoa trước khi lưu hoặc so sánh. Sau chuẩn hóa phải không rỗng, chỉ gồm A–Z và 0–9; chưa kiểm tra đầy đủ mẫu biển số pháp lý. Không tự loại bỏ ký tự khác để biến dữ liệu sai thành đúng.|
-|BR02|Một biển số có tối đa một vé đang gửi và một xe đang gửi. Có thể có nhiều vé lịch sử.|
-|BR03|Mỗi chỗ chỉ có tối đa một xe; xe đang gửi phải có đúng một chỗ đúng loại và một vé đang gửi tương ứng.|
-|BR04|Mã chỗ do nhân viên nhập, chuẩn hóa chữ hoa và bỏ khoảng trắng đầu/cuối; chỉ dùng A–Z, 0–9, dấu gạch ngang. Mã không rỗng, duy nhất và không tái sử dụng sau khi xóa. Không sửa mã chỗ.|
-|BR05|Mã vé và mã thẻ do hệ thống sinh, duy nhất, không tái sử dụng sau khi khởi động lại.|
-|BR06|Thời điểm lưu thống nhất theo giây; hiển thị theo múi giờ Việt Nam (UTC+7). Luồng chính lấy giờ hệ thống, kiểm thử được truyền thời điểm xác định.|
-|BR07|Tiền là số nguyên đồng, không âm. Kiểm tra tràn số trước phép tính; không chấp nhận kết quả sai hoặc âm do tràn.|
-|BR08|Không đổi biển số hoặc loại xe đang gửi. Tên chủ xe/chủ thẻ không được chỉ chứa khoảng trắng.|
+| Thời gian gửi | Số giờ tính phí | Thành tiền |
+|---|---:|---:|
+| 10 phút | 1 | 15.000 đồng |
+| Đúng 60 phút | 1 | 15.000 đồng |
+| 60 phút 1 giây | 2 | 30.000 đồng |
+| 2 giờ 30 phút | 3 | 45.000 đồng |
 
-## 3\. Chỗ đỗ
+`previewFee()` và `checkOut()` dùng **cùng thời điểm ra đã chọn** để tiền xem trước khớp tiền thực thu.
 
-* Mỗi chỗ có mã, loại xe được nhận, trạng thái hoạt động và xe đang đỗ nếu có.
-* Các trạng thái hiển thị: trống, đang có xe, tạm ngừng sử dụng. Chỗ tạm ngừng không được có xe.
-* Thêm chỗ: kiểm tra mã chưa từng dùng và loại hợp lệ; tạo chỗ trống đang hoạt động.
-* Đổi loại, xóa hoặc tạm ngừng chỗ: chỉ khi không có xe. Không xóa hay sửa vé lịch sử liên quan.
-* Mở lại chỗ tạm ngừng: chỗ trở thành trống, được tiếp nhận xe.
-* Chọn tự động chỗ trống đúng loại có mã nhỏ nhất theo thứ tự chuỗi. Nên đặt mã có cùng độ dài như C001, C002, C010 để tránh hiểu nhầm thứ tự.
-* Không cho xe nhỏ dùng chỗ xe lớn trong phiên bản này.
+**2. Thông tin xe và chuẩn hóa biển số**
 
-## 4\. Tiếp nhận xe vào
+| Nội dung | Quy định |
+|---|---|
+| Loại xe | Chỉ nhận `Motorbike`, `Car`, `Truck` |
+| Biển số | Bỏ khoảng trắng, dấu `-`, dấu `.`, chuyển chữ cái thành chữ hoa |
+| Kiểm tra sau chuẩn hóa | Không rỗng, chỉ gồm chữ cái Latin `A–Z` và chữ số `0–9` |
+| Tên chủ xe | Bỏ khoảng trắng đầu/cuối, không được rỗng |
+| Xe đang gửi | Mỗi biển số chỉ có tối đa một xe trong bãi |
+| Xe đã ra | Được check-in lại và nhận vé mới |
+| Sửa thông tin xe đang gửi | Không hỗ trợ đổi biển số hoặc loại xe |
 
-**Đầu vào:** biển số, loại xe, tên chủ xe; thời điểm vào do chương trình cung cấp.
+Ví dụ `30a-123.45` và `30A12345` được coi là cùng một biển số. Nhóm dùng **một hàm chuẩn hóa chung** cho check-in, tìm kiếm và đọc dữ liệu từ file.
 
-1. Kiểm tra dữ liệu và chuẩn hóa biển số.
-2. Từ chối nếu biển số đang bị chặn hoặc đã có xe trong bãi.
-3. Tìm chỗ trống đang hoạt động đúng loại; không có thì từ chối.
-4. Tra thẻ theo biển số, xác định tỷ lệ giảm tại thời điểm vào.
-5. Tạo xe và vé, ghi đơn giá/tỷ lệ giảm áp dụng, gán xe vào chỗ.
-6. Hoàn thành đồng thời các thay đổi; hiển thị mã vé, mã chỗ, giờ vào, ưu đãi và thực hiện lưu.
+Trong phạm vi bài tập, không kiểm tra đầy đủ mọi mẫu biển số ngoài thực tế.
 
-**Kết quả thành công:** đúng một xe mới, một vé đang gửi và một chỗ chuyển sang có xe. Không cho phép chỉ tạo vé hoặc chỉ chiếm chỗ khi phần còn lại thất bại. Từ chối nghiệp vụ phải giữ nguyên dữ liệu hiện tại. Quy tắc lỗi lưu file sau khi nghiệp vụ thành công nằm ở mục 10.
+**3. Quản lý chỗ đỗ**
 
-## 5\. Xe ra và tính phí
+- Mã chỗ được bỏ khoảng trắng đầu/cuối, chuyển thành chữ hoa và không được rỗng.
+- Mỗi chỗ chỉ nhận **một loại xe đã cấu hình** và chứa tối đa một xe.
+- Chỗ có thể nhận xe khi `enabled == true` và `currentVehicle == nullptr`.
+- Tự động chọn **chỗ phù hợp đầu tiên theo thứ tự đăng ký**.
+- Chỉ được đổi loại, tạm ngừng hoặc xóa chỗ khi chỗ chưa có xe.
+- Không dùng lại mã chỗ đã xóa, để tránh nhầm với lịch sử cũ; `usedSlotIds` lưu các mã đã sử dụng.
 
-**Đầu vào:** mã vé hoặc biển số để tìm vé đang gửi.
+Phân biệt rõ: **chỗ không có xe nhưng đang tạm ngừng không được tính là chỗ trống có thể nhận xe**.
 
-1. Tìm vé; báo lỗi nếu không tồn tại hoặc đã hoàn tất.
-2. Lấy thời điểm dự kiến ra và hiển thị phí. Xem phí không đổi dữ liệu.
-3. Nhân viên hủy: giữ nguyên xe, vé, chỗ. Nhân viên xác nhận đã thu tiền: dùng đúng thời điểm và số tiền của lần xem phí đó để hoàn tất. Nếu muốn cập nhật giờ, phải tính và hiển thị lại trước khi xác nhận.
-4. Ghi giờ ra, tiền đã thu; đóng vé; giải phóng chỗ; bỏ xe khỏi danh sách đang gửi; lưu dữ liệu.
+**4. Quy trình xe vào và xe ra**
 
-### Bảng phí mô phỏng
+| Check-in | Check-out |
+|---|---|
+| Chuẩn hóa và kiểm tra thông tin | Tìm vé theo mã vé |
+| Kiểm tra biển số chưa có trong bãi | Kiểm tra vé đang `Active` |
+| Tìm chỗ trống đúng loại | Kiểm tra giờ ra hợp lệ |
+| Tạo xe và vé, lưu đơn giá lúc vào | Tính phí theo đơn giá trên vé |
+| Gán xe vào chỗ | Ghi giờ ra, tiền thu và đóng vé |
+| Trả mã vé | Gỡ xe khỏi chỗ và danh sách xe đang gửi |
+|  | Giữ lại vé để tra cứu lịch sử |
 
-|Loại xe|Đơn giá/giờ|
-|-|-:|
-|Motorbike|5.000 đồng|
-|Car|15.000 đồng|
-|Truck|25.000 đồng|
+**Sau một thao tác thành công, mỗi xe đang gửi phải có đúng một chỗ và một vé `Active`.** Nếu thao tác thất bại, dữ liệu phải trở về trạng thái trước thao tác.
 
-* Thời gian gửi = giờ ra − giờ vào, tính bằng giây. Âm thì báo lỗi và không đóng vé.
-* Số giờ tính phí = max(1, làm tròn lên(thời gian gửi / 3600)). Tính cả khi thời gian gửi bằng 0.
-* Phí gốc = số giờ × đơn giá đã lưu trên vé.
-* Giảm = phần nguyên của (phí gốc × tỷ lệ giảm / 100); phải trả = phí gốc − giảm.
-* Tỷ lệ giảm chỉ là 0% hoặc 10%. Với bảng phí hiện tại, tiền giảm luôn nguyên đồng.
-* Tính liên tục khi qua đêm/nhiều ngày; không phụ thu và không giới hạn phí ngày.
-* Không có chức năng sửa bảng giá trên menu v1. Nếu sau này thay cấu hình giá, vé cũ vẫn dùng giá đã ghi lúc vào.
-* Sau khi hoàn tất, vé không được thu tiền lần hai hoặc sửa trực tiếp thời gian/tiền qua menu thông thường.
+**5. Trạng thái và thông tin vé**
 
-## 6\. Thẻ thành viên
+| Trạng thái | `exitTime` | `paidAmount` |
+|---|---|---|
+| `Active` — đang gửi | Chưa có | Chưa có |
+| `Completed` — đã ra | Có | Có |
 
-* Một hồ sơ thẻ gắn cố định với một biển số; không chuyển biển số. Không xóa hồ sơ qua menu v1.
-* Lưu mã thẻ, biển số, tên chủ thẻ, ngày bắt đầu, ngày hết hạn và trạng thái khóa.
-* Ngày bắt đầu không sau ngày hết hạn. Hiệu lực từ đầu ngày bắt đầu đến hết ngày hết hạn theo UTC+7.
-* Cấp thẻ cho biển số đã có hồ sơ: từ chối, hướng dẫn dùng gia hạn. Biển số không cần đang có xe trong bãi.
-* Gia hạn nhận ngày hết hạn mới; phải sau ngày hết hạn cũ và không trước ngày hiện tại. Thẻ hết hạn được gia hạn trên hồ sơ cũ; gia hạn không tự mở khóa.
-* Hợp lệ khi chưa bị khóa và thời điểm xe vào nằm trong thời hạn: giảm 10%. Thẻ không hợp lệ hoặc không có thẻ: giá thường, xe vẫn được nhận nếu đủ điều kiện khác.
-* Chốt ưu đãi lúc xe vào: hết hạn, khóa hoặc gia hạn sau đó không tính lại lượt đang gửi.
-* Không thu phí cấp/gia hạn thẻ trong bản này. Thẻ hợp lệ không được vượt qua quy tắc danh sách đen.
+Chốt các quy tắc:
 
-## 7\. Danh sách đen
+- Mã vé tự sinh, không trùng, chẳng hạn `T1`, `T2`, `T3`.
+- `nextTicketId` được lưu cùng dữ liệu.
+- Không đóng vé lần thứ hai.
+- Vé hoàn tất không được sửa hoặc xóa bằng menu.
+- Vé giữ biển số, loại xe, mã chỗ, giờ vào/ra, đơn giá và tiền thu.
+- Lịch sử chưa yêu cầu tên chủ xe, nên không bổ sung tên chủ vào `Ticket`.
+- Vé liên kết xe và chỗ **bằng thông tin định danh**, không giữ con trỏ tới đối tượng có thể bị hủy.
 
-* Mỗi biển số có tối đa một hồ sơ, lưu lý do, thời điểm chặn gần nhất, trạng thái chặn và thời điểm gỡ nếu có.
-* Thêm/chặn lại cần lý do không rỗng. Đang bị chặn thì không tạo hồ sơ trùng; có thể sửa lý do.
-* Gỡ chặn giữ hồ sơ, cập nhật trạng thái và thời điểm gỡ. Gỡ một hồ sơ đã gỡ là thao tác không thay đổi dữ liệu, có thông báo.
-* Chặn lại cập nhật lý do, thời điểm chặn và xóa thời điểm gỡ của chu kỳ trước. Chưa lưu toàn bộ lịch sử thao tác chặn/gỡ.
-* Xe bị chặn không được check-in. Nếu xe đang gửi mới bị chặn, vẫn được check-out; lượt vào tiếp theo sẽ bị từ chối.
+**6. Lịch sử, tìm kiếm và thống kê**
 
-## 8\. Lịch sử và thống kê
+| Chức năng | Quy định |
+|---|---|
+| Tìm xe đang gửi | Theo biển số đã chuẩn hóa |
+| Tìm vé | Theo mã vé |
+| Lọc lịch sử | Theo biển số, loại xe, trạng thái, khoảng giờ vào |
+| Kết hợp bộ lọc | Phải thỏa mãn tất cả điều kiện được chọn |
+| Không chọn điều kiện | Trả về tất cả vé |
+| Sắp xếp mặc định | Giờ vào giảm dần |
+| Sắp xếp theo tiền | Tiền thu giảm dần; vé chưa hoàn tất nằm cuối |
+| Khi bằng nhau | Dùng mã vé làm tiêu chí phụ để kết quả ổn định |
+| Doanh thu | Tổng `paidAmount` của vé hoàn tất có giờ ra trong khoảng chọn |
+| Đếm xe vào | Theo giờ vào của vé |
+| Đếm xe ra | Theo giờ ra của vé hoàn tất |
 
-* Một Ticket là một lượt gửi. Không xóa vé sau khi xe ra.
-* Vé giữ mã vé, biển số, loại xe, mã chỗ, giờ vào, giờ ra nếu có, đơn giá, mã thẻ nếu có, tỷ lệ giảm, tiền đã thu nếu hoàn tất và trạng thái.
-* Vé đang gửi chưa có giờ ra và tiền đã thu; không dùng dữ liệu giả để biểu diễn đã thanh toán.
-* Tra cứu theo mã vé hoặc biển số; lọc theo trạng thái, loại xe, khoảng ngày vào. Khoảng ngày gồm toàn bộ hai ngày đầu/cuối theo UTC+7.
-* Mặc định lịch sử sắp theo giờ vào mới nhất, nếu bằng nhau thì theo mã vé tăng dần. Cho phép sắp vé hoàn tất theo tiền đã thu giảm dần, cùng tiền thì theo mã vé tăng dần.
-* Thống kê xe đang gửi, chỗ trống hoạt động theo loại, chỗ tạm ngừng, lượt vào theo ngày vào và lượt ra theo ngày ra.
-* Doanh thu = tổng tiền thực thu từ vé hoàn tất có giờ ra trong khoảng được chọn, sau giảm giá; không cộng vé đang gửi.
-* Dữ liệu biển số, loại xe và mã chỗ trên vé vẫn tra được dù đối tượng xe đã giải phóng hoặc chỗ đã xóa.
+Mọi khoảng thời gian dùng **`[from, to)`**, nghĩa là lấy từ `from` nhưng không lấy đúng `to`. Ví dụ thống kê ngày 04/11: từ 00:00 ngày 04/11 đến trước 00:00 ngày 05/11.
 
-## 9\. Dữ liệu bắt buộc lưu
+**7. Kiểu dữ liệu chung và thời gian**
 
-|Nhóm|Dữ liệu|
-|-|-|
-|Chỗ|Mã, loại, trạng thái hoạt động, danh sách mã đã dùng|
-|Xe đang gửi|Biển số, loại, chủ xe|
-|Vé|Toàn bộ vé đang gửi và hoàn tất, các trường ở mục 8|
-|Thành viên|Thông tin và trạng thái thẻ|
-|Danh sách đen|Thông tin hồ sơ và trạng thái chặn|
-|Thông tin hệ thống|Phiên bản định dạng file, bộ đếm sinh mã vé/thẻ|
+Đặt trong `Types.hpp`:
 
-Không lưu địa chỉ con trỏ. Khi đọc, dựng lại liên kết xe–chỗ từ vé đang gửi, kiểm tra không trùng xe/chỗ, chỗ tồn tại và đúng loại, thời gian/phí hợp lệ. Vé đã hoàn tất được phép tham chiếu mã chỗ không còn hoạt động hoặc đã xóa.
+```cpp
+using Money = long long;
+using TimePoint = std::chrono::sys_seconds;
 
-## 10\. Lưu/đọc và hành vi khi lỗi
+enum class VehicleType {
+    Motorbike,
+    Car,
+    Truck
+};
 
-* Tự lưu sau thay đổi thành công; có thao tác lưu lại và lưu trước khi thoát.
-* Nghiệp vụ thành công nhưng lưu thất bại: giữ dữ liệu mới trong bộ nhớ, đánh dấu chưa lưu và báo rõ. Không báo thành công trọn vẹn. Cho phép thử lưu lại; không yêu cầu thực hiện lại check-in/check-out đã thành công.
-* Khi còn dữ liệu chưa lưu, không cho thoát hoặc nạp dữ liệu đè lên một cách im lặng. Người dùng phải lưu thành công hoặc xác nhận rõ việc bỏ thay đổi chưa lưu.
-* Ghi vào file tạm; chỉ thay bản lưu chính khi ghi/đóng thành công. Nếu thay thế thất bại, giữ bản lưu chính và báo lỗi. Không tuyên bố chống mọi sự cố mất điện trong phạm vi đồ án.
-* Đọc file vào trạng thái tạm, kiểm tra toàn bộ, chỉ áp dụng khi hợp lệ. File sai không làm thay đổi trạng thái đang dùng, không được tự ghi đè file lỗi.
-* Không có file khi lần đầu chạy: thông báo và cho chọn khởi tạo bãi mới. Lỗi quyền truy cập không được coi là lần đầu chạy.
-* Khôi phục không làm giảm bộ đếm mã xuống mức có thể gây trùng; file không nhất quán phải bị từ chối.
-* Nhập sai menu/số/ngày: báo lý do và cho nhập lại, không kết thúc chương trình đột ngột.
-* Kiểm thử phải có lỗi truy cập file và lỗi dữ liệu qua các exception tự định nghĩa; lựa chọn hủy bình thường không phải ngoại lệ.
+enum class TicketStatus {
+    Active,
+    Completed
+};
 
-## 11\. Tiêu chí nghiệm thu tối thiểu
+enum class HistorySort {
+    EntryTimeDescending,
+    PaidAmountDescending
+};
+```
 
-|Mã|Kịch bản|Kết quả mong đợi|
-|-|-|-|
-|AT01|Nhập `30a-123.45`, sau đó tìm `30A12345`|Nhận diện cùng biển số|
-|AT02|Xe hợp lệ vào bãi có chỗ|Thêm 1 xe, 1 vé, chiếm 1 chỗ đúng loại|
-|AT03|Nhập lại biển số đang gửi bằng định dạng khác|Từ chối; dữ liệu không đổi|
-|AT04|Hết chỗ hoặc chỉ còn chỗ sai loại/tạm ngừng|Từ chối; không tạo vé|
-|AT05|Xe bị chặn có thẻ hợp lệ|Từ chối vào|
-|AT06|Ô tô gửi đúng 1 giờ / 1 giờ 1 giây, không thẻ|15.000 / 30.000 đồng|
-|AT07|Xe tải gửi 2 giờ 15 phút, thẻ hợp lệ|67.500 đồng|
-|AT08|Thẻ hợp lệ lúc vào, hết hạn trước lúc ra|Giữ giảm 10%|
-|AT09|Thẻ hết hạn/bị khóa lúc vào|Không giảm; không từ chối chỉ vì thẻ|
-|AT10|Xem phí rồi hủy|Vé, xe và chỗ không đổi|
-|AT11|Hoàn tất xe ra rồi trả lại cùng vé|Lần sau bị từ chối; doanh thu không cộng lại|
-|AT12|Giờ ra trước giờ vào|Báo lỗi, không đóng vé|
-|AT13|Chặn xe đang gửi rồi cho xe ra|Xe ra bình thường; lần vào tiếp theo bị chặn|
-|AT14|Lưu và mở lại khi có xe đang gửi|Khôi phục đúng xe–vé–chỗ, không sinh mã trùng|
-|AT15|Nạp file có dòng sai/trùng mã giữa file|Báo lỗi, giữ nguyên toàn bộ trạng thái cũ|
-|AT16|Lưu thất bại sau khi xe ra thành công|Vé vẫn hoàn tất trong bộ nhớ, báo chưa lưu, cho thử lưu lại|
-|AT17|Xóa chỗ đang có xe|Từ chối; dữ liệu không đổi|
-|AT18|Xóa chỗ trống từng được sử dụng|Lịch sử cũ vẫn tra cứu được; mã chỗ không được tái dùng|
-|AT19|Xe vào hôm trước, ra hôm sau|Tiền thuộc doanh thu ngày ra|
-|AT20|Hủy/nhập sai ở menu|Không phát sinh thay đổi nghiệp vụ ngoài ý muốn|
+- `Money` dùng đơn vị **đồng**, không dùng số thực.
+- Thời gian lưu trong file là số giây kể từ Unix epoch.
+- Thời gian nhập và hiển thị trên console dùng **UTC+7**.
+- Khi check-in/check-out thông thường, ứng dụng lấy giờ hiện tại.
+- Khi kiểm thử, truyền thời điểm cố định vào hàm để kiểm tra chính xác.
+- Khi người dùng nhập thời gian lọc, dùng định dạng `YYYY-MM-DD HH:MM:SS`.
 
-## 12\. Quy tắc sử dụng tài liệu trong nhóm
+**8. Lưu và đọc dữ liệu**
 
-* Mỗi nhiệm vụ/PR ghi chức năng và mã BR/AT liên quan. Người thực hiện tự kiểm thử trước khi review.
-* Nếu cần đổi nghiệp vụ, cập nhật tài liệu và thống nhất với thành viên bị ảnh hưởng trước khi sửa giao diện dùng chung.
-* Đây là đặc tả hành vi; chi tiết `.hpp`, quyền sở hữu, định dạng file và UML được mô tả riêng. Không cần thêm nghiệp vụ lớn để hoàn thành bản 1.0.
+Chốt dùng **một file văn bản UTF-8 `parking_data.txt`**, với các phần theo thứ tự:
 
+| Phần | Dữ liệu |
+|---|---|
+| Đầu file | Dấu nhận dạng và phiên bản định dạng |
+| Bộ đếm | `nextTicketId` |
+| Mã chỗ đã dùng | `usedSlotIds` |
+| Chỗ đỗ | Mã chỗ, loại xe, trạng thái hoạt động |
+| Xe đang gửi | Biển số, tên chủ, loại xe |
+| Vé | Toàn bộ thông tin của vé |
+
+Quy ước kỹ thuật:
+
+- Mỗi danh sách có số lượng bản ghi ở đầu.
+- Chuỗi được ghi/đọc bằng `std::quoted` để xử lý khoảng trắng và dấu nháy.
+- Dữ liệu `optional` có cờ cho biết có giá trị hay chưa.
+- Không ghi địa chỉ con trỏ vào file.
+- `TextParkingStorage` chỉ chuyển đổi giữa file và `ParkingSnapshot`.
+- `ParkingApp` dựng trạng thái tạm, kiểm tra rồi mới thay trạng thái hiện tại.
+- Vé `Active` phải nối được với đúng xe và chỗ; vé hoàn tất có thể chứa mã chỗ đã xóa.
+
+Giữ cơ chế tự lưu hiện có trong thiết kế: **sau thao tác thay đổi dữ liệu, thử lưu; nếu thất bại thì giữ dữ liệu trong bộ nhớ và `dirty = true`, thông báo để người dùng thử lưu lại**. Chỉ báo lưu thành công sau khi ghi hoàn tất.
+
+Khi chưa có file ở lần chạy đầu, khởi tạo bãi rỗng. Nếu file tồn tại nhưng hỏng, báo lỗi và không tự ghi đè.
+
+**9. Quyền sở hữu và cách báo lỗi**
+
+| Đối tượng | Chủ sở hữu |
+|---|---|
+| `ParkingSlot` | `ParkingApp` qua `unique_ptr` |
+| `ParkingLot` | `ParkingApp` qua `unique_ptr` |
+| Xe đang gửi | `ParkingLot` qua `unique_ptr` |
+| Vé | `ParkingLot` lưu theo giá trị |
+| Bộ lưu trữ | `ParkingApp` qua `unique_ptr<IParkingStorage>` |
+
+`ParkingLot` chỉ tham chiếu chỗ đỗ; `ParkingSlot` chỉ tham chiếu xe. Hai nơi này **không được `delete` con trỏ tham chiếu**.
+
+Quy tắc lỗi:
+
+- Hàm tìm kiếm không thấy đối tượng: trả `nullptr`.
+- Thao tác nghiệp vụ không hợp lệ: ném `InvalidDataError` kèm thông báo cụ thể.
+- Không mở/đọc/ghi được file: ném `FileAccessError`.
+- `ParkingApp` bắt lỗi và yêu cầu `ConsoleUI` hiển thị; các lớp nghiệp vụ không tự dùng `cin`, `cout`.
+
+**10. Những bổ sung cần đưa vào header và UML**
+
+Có hai bổ sung về phương thức cần thực hiện trước khi chia code:
+
+| Bổ sung | Mục đích |
+|---|---|
+| `Ticket::restore(...)` — hàm tĩnh nhận đầy đủ dữ liệu vé đã lưu | Khôi phục cả vé đang gửi và vé hoàn tất; kiểm tra giờ, trạng thái và tiền thu trước khi tạo |
+| `operator<<(std::ostream&, const Ticket&)` | Xuất thông tin vé ra luồng, đáp ứng yêu cầu nạp chồng toán tử |
+
+`restore()` phải giữ nguyên tiền đã thu từ file sau khi kiểm tra hợp lệ; không tính lại bằng đơn giá hiện tại.
+
+Về sơ đồ, bổ sung cách thể hiện vé tham chiếu biển số/mã chỗ và snapshot chứa **bản sao vé**. Đây là làm rõ thiết kế, không thêm chức năng mới.
+
+**Bản chốt này là cơ sở để viết bộ `.hpp` chung.** Các mức phí là mức đề xuất cho bài tập; nếu nhóm đổi số tiền, chỉ cần cập nhật bảng phí và kết quả kiểm thử tương ứng, không cần đổi cấu trúc lớp.
