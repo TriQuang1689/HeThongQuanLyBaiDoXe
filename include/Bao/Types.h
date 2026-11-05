@@ -1,5 +1,6 @@
 #ifndef TYPES_H
 #define TYPES_H
+
 enum class VehicleType {
     Motorbike,
     Car, 
@@ -16,7 +17,6 @@ enum class HistorySort {
     PaidAmountDescending
 };
 
-enum Money {
+using Money = long long;
 
-};
 #endif
