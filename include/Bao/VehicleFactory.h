@@ -1,10 +1,8 @@
-#infdef VEHICLE_FACTORY_H
+#ifndef VEHICLE_FACTORY_H
 #define VEHICLE_FACTORY_H
 
 #include <cstddef>
-#include <memory>
 #include <string>
-#include <vector>
 
 #include "Types.h"
 #include "Vehicle.h"
