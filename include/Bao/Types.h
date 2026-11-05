@@ -1,18 +1,22 @@
-#infdef TYPES_H
+#ifndef TYPES_H
 #define TYPES_H
 enum VehicleType {
-    Motorbike
-    Car 
+    Motorbike,
+    Car, 
     Truck
-}
+};
 
 enum TicketStatus {
-    Active
+    Active,
     Completed
-}
+};
 
 enum HistorySort {
-    EntryTimeDescending
+    EntryTimeDescending,
     PaidAmountDescending
-}
+};
+
+enum Money {
+
+};
 #endif
