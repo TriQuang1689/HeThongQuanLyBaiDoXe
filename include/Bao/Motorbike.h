@@ -2,12 +2,10 @@
 #define MOTORBIKE_H
 
 #include <cstddef>
-#include <memory>
 #include <string>
-#include <vector>
 
-#include "Vehicle.h"
 #include "Types.h"
+#include "Vehicle.h"
 
 class Motorbike: public Vehicle {
     public:
