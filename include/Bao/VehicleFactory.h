@@ -13,7 +13,8 @@
 #include "Truck.h"
 
 class VehicleFactory {
-    static std::unique_ptr<Vehicle> create(VehicleType type, std::string plate, std::string owner);
+    public:
+        static std::unique_ptr<Vehicle> create(VehicleType type, std::string plate, std::string owner);
 };
 
 #endif
