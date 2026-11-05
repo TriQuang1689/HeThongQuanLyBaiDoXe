@@ -1,17 +1,17 @@
 #ifndef TYPES_H
 #define TYPES_H
-enum VehicleType {
+enum class VehicleType {
     Motorbike,
     Car, 
     Truck
 };
 
-enum TicketStatus {
+enum class TicketStatus {
     Active,
     Completed
 };
 
-enum HistorySort {
+enum class HistorySort {
     EntryTimeDescending,
     PaidAmountDescending
 };
