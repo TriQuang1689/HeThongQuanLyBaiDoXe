@@ -22,8 +22,8 @@ struct ParkingSlotRecord{
     bool enabled{true};
 };
 
-struct PảkingSnapshot{
-    int formatVersion{1};
+struct ParkingSnapshot{
+    int formatVersion{1}; //thay doi version khi thay đổi cấu trúc dữ liệu
     vector<ParkingSlotRecord> slots;
     vector<VehicleRecord> vehicles;
     vector<Ticket> tickets;
