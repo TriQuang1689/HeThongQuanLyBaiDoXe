@@ -1,16 +1,14 @@
-#infdef VEHICLE_H
+#ifndef VEHICLE_H
 #define VEHICLE_H
 
 #include <cstddef>
-#include <memory>
 #include <string>
-#include <vector>
 
 #include "Types.h"
 
 class Vehicle {
-    protected:
-        std::string licesePlate;
+    private:
+        std::string licensePlate;
         std::string ownerName;
     public:
         Vehicle(std::string plate, std::string owner);
