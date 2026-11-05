@@ -1,13 +1,11 @@
-#infdef TRUCK_H
+#ifndef TRUCK_H
 #define TRUCK_H
 
 #include <cstddef>
-#include <memory>
 #include <string>
-#include <vector>
 
+#include "Types.h"
 #include "Vehicle.h"
-#include "Type.h"
 
 class Truck: public Vehicle {
     public:
