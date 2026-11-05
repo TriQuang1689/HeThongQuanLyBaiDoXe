@@ -1,12 +1,12 @@
-#infdef VEHICLE_HPP
-#define VEHICLE_HPP
+#infdef VEHICLE_H
+#define VEHICLE_H
 
 #include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "Types.hpp"
+#include "Types.h"
 
 class Vehicle {
     protected:
