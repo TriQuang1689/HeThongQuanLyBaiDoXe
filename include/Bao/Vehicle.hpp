@@ -20,3 +20,4 @@ class Vehicle {
         virtual Money getHourlyRate() const = 0;
         virtual ~Vehicle() = default;
 };
+#endif
