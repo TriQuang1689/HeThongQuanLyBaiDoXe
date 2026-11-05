@@ -7,9 +7,6 @@
 
 #include "Types.h"
 #include "Vehicle.h"
-#include "Car.h"
-#include "Motorbike.h"
-#include "Truck.h"
 
 class VehicleFactory {
     public:
