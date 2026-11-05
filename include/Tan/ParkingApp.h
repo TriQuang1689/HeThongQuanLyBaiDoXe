@@ -21,7 +21,7 @@ class ParkingApp
 {
 private:
     std::vector<std::unique_ptr<ParkingSlot>> ownedSlots;
-    std::unique_ptr<Parkinglot> parkingLot;
+    std::unique_ptr<ParkingLot> parkingLot;
     ConsoleUI ui;
     std::unique_ptr<IParkingStorage> storage;
     std::set<std::string>usedSlotIds;
