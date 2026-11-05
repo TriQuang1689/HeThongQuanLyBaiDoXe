@@ -17,8 +17,8 @@ class Ticket
     TicketStatus status;
 public:
     Ticket();
-    Ticket(string ticketId, string licensePlate, VehicleType vehicleType, 
-        string slotId, Money hourlyRate);
+    Ticket(string id, string plate, VehicleType type, 
+        string slot, TimePoint entry, Money rate);
     string getTicketId() const;
     string getLicensePlate() const;
     VehicleType getVehicleType() const;
