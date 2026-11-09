@@ -8,14 +8,15 @@
 #include "Vehicle.h"
 
 class ParkingSlot {
-    private:
-        std::string slotId;
-        VehicleType allowedType;
-        bool enabled;
-        Vehicle* currentVehicle;
-    public:
+private:
+    std::string slotId;
+    VehicleType allowedType;
+    bool enabled{true};
+    Vehicle* currentVehicle{nullptr};
+
+public:
         ParkingSlot(std::string id, VehicleType type);
-        std::string getSlotId() const;
+        std::string getSlotId() const;  
         VehicleType getAllowedType() const;
         bool isEnabled() const;
         bool isAvailable() const;
