@@ -1,5 +1,5 @@
-#ifndef PARKINGAPP_HPP
-#define PARKINGAPP_HPP
+#ifndef PARKINGAPP_H
+#define PARKINGAPP_H
 
 #include <string>
 #include <vector>
@@ -10,12 +10,12 @@
 #include <vector>
 #include <utility>
 
-#include "Types.hpp"
-#include "ConsoleUI.hpp"
-#include "ParkingLot.hpp"
-#include "ParkingSlot.hpp"
-#include "IParkingStorage.hpp"
-#include "ParkingSnapshot.hpp"
+#include "Types.h"
+#include "ConsoleUI.h"
+#include "ParkingLot.h"
+#include "ParkingSlot.h"
+#include "IParkingStorage.h"
+#include "ParkingSnapshot.h"
 
 class ParkingApp
 {
@@ -25,7 +25,7 @@ private:
     ConsoleUI ui;                                         // giao diện console
     std::unique_ptr<IParkingStorage> storage;             // lưu trữ (đọc/ghi file)
     std::set<std::string> usedSlotIds;                    // id các chỗ đỗ đã dùng, tránh tạo chỗ bị trùng id
-    bool dirty;                                           // true nếu dữ liệu đã thay đổi nhưng chưa lưu xuống file
+    bool dirty{false};                                    // true nếu dữ liệu đã thay đổi nhưng chưa lưu xuống file
 
     //----------
 
@@ -50,4 +50,4 @@ public:
     void load(); // đọc dữ liệu từ file qua storage rồi khôi phục vào chương trình
 };
 
-#endif // PARKINGAPP_HPP
+#endif // PARKINGAPP_h
