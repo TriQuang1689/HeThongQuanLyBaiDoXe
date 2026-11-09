@@ -1,14 +1,14 @@
-#ifndef PARKING_LOT_HPP
-#define PARKING_LOT_HPP
+#ifndef PARKING_LOT_H
+#define PARKING_LOT_H
 
 #include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "Types.hpp"
-#include "Ticket.hpp"
-#include "HistoryFilter.hpp"
+#include "Types.h"
+#include "Ticket.h"
+#include "HistoryFilter.h"
 
 // Các lớp chỉ được dùng qua con trỏ, tham chiếu
 // hoặc khai báo kiểu trả về trong header này.
