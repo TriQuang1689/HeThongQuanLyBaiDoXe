@@ -1,12 +1,12 @@
-#ifndef CONSOLEUI_HPP
-#define CONSOLEUI_HPP
+#ifndef CONSOLEUI_H
+#define CONSOLEUI_H
 
 #include <string>
 #include <vector>
 
-#include "Types.hpp"         // VehicleType, HistorySort, TimePoint, Money
-#include "HistoryFilter.hpp" // HistoryFilter
-#include "Ticket.hpp"
+#include "Types.h"         // VehicleType, HistorySort, TimePoint, Money
+#include "HistoryFilter.h" // HistoryFilter
+#include "Ticket.h"
 
 class ParkingSlot;
 class Vehicle;
@@ -35,4 +35,4 @@ public:
     void showVehicles(const std::vector<const Vehicle *> &vehicles); // hiện các loại xe đang có trong bãi đỗ xe
 };
 
-#endif // CONSOLEUI_HPP
+#endif // CONSOLEUI_H
