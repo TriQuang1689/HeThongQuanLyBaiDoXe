@@ -1,7 +1,5 @@
 #include <utility>
-#include <string>
 
-#include "Type.h"
 #include "Truck.h"
 
 Truck::Truck(std::string plate, std::string owner)
@@ -11,6 +9,6 @@ VehicleType Truck::getType() const {
     return VehicleType::Truck;
 }
 // đơn giá (đ/h)
-Money getHourlyRate() {
+Money Truck::getHourlyRate() const {
     return 25000;
 }

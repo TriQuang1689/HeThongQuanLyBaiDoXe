@@ -1,7 +1,5 @@
 #include <utility>
-#include <string>
 
-#include "Type.h"
 #include "Car.h"
 
 Car::Car(std::string plate, std::string owner)

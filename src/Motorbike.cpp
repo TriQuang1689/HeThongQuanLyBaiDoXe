@@ -1,7 +1,5 @@
 #include <utility>
-#include <string>
 
-#include "Type.h"
 #include "Motorbike.h"
 
 Motorbike::Motorbike(std::string plate, std::string owner)
