@@ -1,0 +1,336 @@
+@startuml ParkingLot_Final
+title
+HỆ THỐNG QUẢN LÝ BÃI ĐỖ XE — C++20
+Cấu hình chỗ lưu file text; lịch sử vé Completed lưu file CSV; xe đang đỗ chỉ tồn tại trong phiên
+end title
+
+top to bottom direction
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #475569
+skinparam class {
+    BackgroundColor #F8FAFC
+    BorderColor #475569
+    FontColor #0F172A
+}
+skinparam package {
+    BackgroundColor #FFFFFF
+    BorderColor #94A3B8
+    FontColor #334155
+}
+
+
+package "Điều phối ứng dụng" {
+    class ParkingApp {
+        - vector<unique_ptr<ParkingSlot>> ownedSlots
+        - unique_ptr<ParkingLot> parkingLot
+        - ConsoleUI ui
+        - unique_ptr<IParkingStorage> storage
+        - unique_ptr<ITicketStorage> ticketStorage
+        - void handleSlotManagement()
+        - void handleCheckIn()
+        - void handleCheckOut()
+        - void handleHistory()
+        - void handleStatistics()
+        - void addSlot(const string& id, VehicleType type)
+        - void removeSlot(const string& id)
+        - void loadConfig()
+        - void saveConfig()
+        - void loadHistory()
+        - void saveHistory()
+        --
+        + ParkingApp(unique_ptr<IParkingStorage> storage, unique_ptr<ITicketStorage> ticketStorage)
+        + void run()
+    }
+}
+
+package "Giao diện console" {
+    class ConsoleUI {
+        --
+        + void showMenu()
+        + int readCommand()
+        + string readText(const string& prompt)
+        + VehicleType readVehicleType()
+        + TimePoint readTime(const string& prompt)
+        + HistoryFilter readHistoryFilter()
+        + bool confirm(const string& prompt)
+        + void showResult(const string& message)
+        + void showError(const string& message)
+        + void showFee(Money amount, TimePoint exit)
+        + void showTicket(const Ticket& ticket)
+        + void showHistory(const vector<Ticket>& tickets)
+        + void showSlots(const vector<const ParkingSlot*>& slots)
+        + void showVehicle(const Vehicle& vehicle)
+        + void showCount(const string& label, size_t count)
+        + void showRevenue(Money amount)
+    }
+}
+
+package "Nghiệp vụ bãi đỗ" {
+    class ParkingLot <<Manager>> {
+        - vector<ParkingSlot*> slots
+        - unordered_map<string, unique_ptr<Vehicle>> activeVehicles
+        - vector<Ticket> tickets
+        - unsigned long long nextTicketId = 1
+        - ParkingSlot* findAvailableSlot(VehicleType type)
+        - ParkingSlot& requireSlot(const string& slotId)
+        --
+        + ParkingLot()
+        + ~ParkingLot()
+        + void registerSlot(ParkingSlot& slot)
+        + void unregisterSlot(const string& slotId)
+        + void changeSlotType(const string& slotId, VehicleType type)
+        + void setSlotEnabled(const string& slotId, bool enabled)
+        + const ParkingSlot* findSlot(const string& slotId) const
+        + vector<const ParkingSlot*> getSlots() const
+        + const Vehicle* findVehicle(const string& plate) const
+        + const Ticket* findTicket(const string& ticketId) const
+        + string checkIn(VehicleType type, const string& plate, const string& owner, TimePoint entry)
+        + Money checkOut(const string& ticketId, TimePoint exit)
+        + vector<Ticket> getCompletedTickets() const
+        + void importHistory(vector<Ticket> completed)
+        + vector<Ticket> getHistory(const HistoryFilter& filter) const
+        + size_t countActiveVehicles(VehicleType type) const
+        + size_t countAvailableSlots(VehicleType type) const
+        + size_t countDisabledSlots() const
+        + Money getRevenue(TimePoint from, TimePoint to) const
+    }
+    class ParkingSlot {
+        - string slotId
+        - VehicleType allowedType
+        - bool enabled = true
+        - Vehicle* currentVehicle = nullptr
+        --
+        + ParkingSlot(string id, VehicleType type)
+        + string getSlotId() const
+        + VehicleType getAllowedType() const
+        + bool isEnabled() const
+        + bool isAvailable() const
+        + const Vehicle* getCurrentVehicle() const
+        + bool canAccept(const Vehicle& vehicle) const
+        + void assignVehicle(Vehicle& vehicle)
+        + void releaseVehicle() noexcept
+        + void setEnabled(bool value)
+        + void changeAllowedType(VehicleType type)
+    }
+    class Ticket {
+        - string ticketId
+        - string licensePlate
+        - VehicleType vehicleType
+        - string slotId
+        - TimePoint entryTime
+        - optional<TimePoint> exitTime
+        - Money hourlyRate
+        - optional<Money> paidAmount
+        - TicketStatus status = TicketStatus::Active
+        --
+        + Ticket(string id, string plate, VehicleType type, string slot, TimePoint entry, Money rate)
+        + string getTicketId() const
+        + string getLicensePlate() const
+        + VehicleType getVehicleType() const
+        + string getSlotId() const
+        + TimePoint getEntryTime() const
+        + optional<TimePoint> getExitTime() const
+        + Money getHourlyRate() const
+        + optional<Money> getPaidAmount() const
+        + TicketStatus getStatus() const
+        + Money calculateFee(TimePoint exit) const
+        + void close(TimePoint exit)
+    }
+}
+
+package "Phương tiện và Factory" {
+    abstract class Vehicle {
+        - string licensePlate
+        - string ownerName
+        --
+        + Vehicle(string plate, string owner)
+        + virtual ~Vehicle() = default
+        + string getLicensePlate() const
+        + string getOwnerName() const
+        + {abstract} virtual VehicleType getType() const
+        + {abstract} virtual Money getHourlyRate() const
+    }
+    class Motorbike {
+        --
+        + Motorbike(string plate, string owner)
+        + VehicleType getType() const override
+        + Money getHourlyRate() const override
+    }
+    class Car {
+        --
+        + Car(string plate, string owner)
+        + VehicleType getType() const override
+        + Money getHourlyRate() const override
+    }
+    class Truck {
+        --
+        + Truck(string plate, string owner)
+        + VehicleType getType() const override
+        + Money getHourlyRate() const override
+    }
+    class VehicleFactory <<Factory>> {
+        --
+        + {static} unique_ptr<Vehicle> create(VehicleType type, string plate, string owner)
+    }
+}
+
+package "Lưu cấu hình chỗ (text)" {
+    interface IParkingStorage {
+        --
+        + virtual ~IParkingStorage() = default
+        + {abstract} virtual vector<ParkingSlotRecord> load()
+        + {abstract} virtual void save(const vector<ParkingSlotRecord>& slots)
+    }
+    class TextParkingStorage {
+        - string filePath
+        --
+        + explicit TextParkingStorage(string path)
+        + vector<ParkingSlotRecord> load() override
+        + void save(const vector<ParkingSlotRecord>& slots) override
+    }
+    class ParkingSlotRecord <<struct>> {
+        + string slotId
+        + VehicleType allowedType = VehicleType::Motorbike
+        + bool enabled = true
+    }
+}
+
+package "Lưu lịch sử vé (CSV)" {
+    interface ITicketStorage {
+        --
+        + virtual ~ITicketStorage() = default
+        + {abstract} virtual vector<Ticket> load()
+        + {abstract} virtual void save(const vector<Ticket>& completed)
+    }
+    class CsvTicketStorage {
+        - string filePath
+        --
+        + explicit CsvTicketStorage(string path)
+        + vector<Ticket> load() override
+        + void save(const vector<Ticket>& completed) override
+    }
+    class AtomicFile <<utility>> {
+        --
+        + {static} void writeFileAtomically(const string& path, const function<void(ostream&)>& writer)
+    }
+}
+
+package "Kiểu dữ liệu và bộ lọc" {
+    enum VehicleType {
+        Motorbike
+        Car
+        Truck
+    }
+    enum TicketStatus {
+        Active
+        Completed
+    }
+    class HistoryFilter <<struct>> {
+        + optional<string> licensePlate
+        + optional<VehicleType> vehicleType
+        + optional<TicketStatus> status
+        + optional<TimePoint> entryFrom
+        + optional<TimePoint> entryTo
+    }
+}
+
+package "Ngoại lệ" {
+    class "std::runtime_error" as RuntimeError <<standard>>
+    class InvalidDataError {
+        + explicit InvalidDataError(const string& message)
+    }
+    class FileAccessError {
+        + explicit FileAccessError(const string& message)
+    }
+    class LotFullError {
+        + explicit LotFullError(const string& message)
+    }
+    class InvalidTicketError {
+        + explicit InvalidTicketError(const string& message)
+    }
+}
+
+ParkingApp "1" *-down- "1" ParkingLot : sở hữu
+ParkingApp "1" *-left- "1" ConsoleUI : chứa
+ParkingApp "1" *-right- "1" IParkingStorage : sở hữu
+ParkingApp "1" *-right- "1" ITicketStorage : sở hữu
+ParkingApp "1" *-- "0..*" ParkingSlot : sở hữu chỗ
+
+ParkingLot "0..1" o-down- "0..*" ParkingSlot : đăng ký chỗ
+ParkingLot "1" *-down- "0..*" Vehicle : xe đang gửi (khóa: biển số)
+ParkingLot "1" *-right- "0..*" Ticket : vé trong phiên
+ParkingSlot "0..1" --> "0..1" Vehicle : currentVehicle
+
+Vehicle <|-- Motorbike
+Vehicle <|-- Car
+Vehicle <|-- Truck
+ParkingLot ..> VehicleFactory : tạo xe
+VehicleFactory ..> Vehicle : trả unique_ptr
+
+IParkingStorage <|.. TextParkingStorage
+IParkingStorage ..> ParkingSlotRecord : dữ liệu cấu hình
+TextParkingStorage ..> ParkingSlotRecord : đọc và ghi
+ParkingApp ..> ParkingSlotRecord : chuyển đổi cấu hình
+
+ITicketStorage <|.. CsvTicketStorage
+ITicketStorage ..> Ticket : đọc/ghi vé Completed
+CsvTicketStorage ..> Ticket : tạo lại vé khi load
+TextParkingStorage ..> AtomicFile : ghi file an toàn
+CsvTicketStorage ..> AtomicFile : ghi file an toàn
+
+ParkingLot ..> HistoryFilter : lọc vé
+ConsoleUI ..> HistoryFilter : nhập bộ lọc
+ConsoleUI ..> Ticket : hiển thị
+ConsoleUI ..> ParkingSlot : hiển thị
+ConsoleUI ..> Vehicle : hiển thị
+
+Ticket ..> Vehicle : <<identifier>> biển số và loại
+Ticket ..> ParkingSlot : <<identifier>> mã chỗ
+
+RuntimeError <|-- InvalidDataError
+RuntimeError <|-- FileAccessError
+RuntimeError <|-- LotFullError
+RuntimeError <|-- InvalidTicketError
+ParkingLot ..> LotFullError : <<throws>>
+ParkingLot ..> InvalidTicketError : <<throws>>
+
+Motorbike -[hidden]right- Car
+Car -[hidden]right- Truck
+VehicleType -[hidden]right- TicketStatus
+InvalidDataError -[hidden]right- FileAccessError
+FileAccessError -[hidden]right- LotFullError
+LotFullError -[hidden]right- InvalidTicketError
+
+legend bottom
+    |= Ký hiệu |= Ý nghĩa |
+    | + / - | Public / Private |
+    | Tam giác rỗng, nét liền | Kế thừa |
+    | Tam giác rỗng, nét đứt | Hiện thực interface |
+    | Hình thoi đặc | Composition — sở hữu |
+    | Hình thoi rỗng | Aggregation — tập hợp không sở hữu |
+    | Mũi tên nét liền | Association — giữ tham chiếu |
+    | Mũi tên nét đứt | Dependency — sử dụng |
+    | <<identifier>> | Quy ước bổ sung: ghi nhận dữ liệu định danh |
+    | 0..1 / 0..* | Không hoặc một / Không hoặc nhiều |
+
+    Khai báo thành viên trình bày theo cú pháp C++; lược tiền tố std::.
+    Money = long long; TimePoint = std::chrono::sys_seconds.
+    ParkingApp và ParkingLot cấm copy/move; lược các khai báo = delete.
+    ParkingApp sở hữu ParkingSlot; ParkingLot chỉ giữ tham chiếu (aggregation).
+    ParkingLot dùng vector (chỗ, vé) và unordered_map (xe đang đỗ, khóa là biển số).
+    Ticket chỉ lưu định danh xe/chỗ, không giữ con trỏ tới chúng.
+    Cấu hình: file text chứa mã chỗ, loại xe được nhận, trạng thái bật/tắt.
+    Lịch sử: file CSV chỉ chứa vé Completed; cả hai file ghi qua AtomicFile (file tạm rồi đổi tên).
+    Nạp cấu hình trước khi phát sinh vé; chỗ được tạo lại chưa có xe.
+endlegend
+
+@enduml
