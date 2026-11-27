@@ -14,8 +14,9 @@ class Ticket
     TimePoint entryTime;
     std::optional<TimePoint> exitTime;
     Money hourlyRate;
-    std::optional<Money> paidAmount;
-    TicketStatus status;
+    Money fee = 0;
+    bool closed = false;
+
 public:
     Ticket(std::string id, std::string plate, VehicleType type, 
         std::string slot, TimePoint entry, Money rate);
@@ -26,21 +27,8 @@ public:
     TimePoint getEntryTime() const;
     std::optional<TimePoint> getExitTime() const;
     Money getHourlyRate() const;
-    std::optional<Money> getPaidAmount() const;
-    TicketStatus getStatus() const;
-    Money calculateFee(TimePoint exitTime) const;
-    void close(TimePoint exitTime);
-
-    // khoi phuc lai lich su cua ve
-    static Ticket restore(
-        std::string id,
-        std::string plate,
-        VehicleType type,
-        std::string slot,
-        TimePoint entry,
-        Money rate,
-        std::optional<TimePoint> exit,
-        std::optional<Money> paid,
-        TicketStatus status
-    );
+    Money getFee() const;
+    bool isClosed() const;
+    void close(TimePoint exit, Money paidFee);
+    
 };

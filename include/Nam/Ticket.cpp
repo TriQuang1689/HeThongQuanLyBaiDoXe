@@ -23,19 +23,9 @@ optional<TimePoint> Ticket::getExitTime() const { return exitTime; }
 
 Money Ticket::getHourlyRate() const { return hourlyRate; }
 
-optional<Money> Ticket::getPaidAmount() const { return paidAmount; }
+Money Ticket::getFee() const { return fee;}
 
-TicketStatus Ticket::getStatus() const { return status; }
+bool isClosed() const { return closed;}
 
-Money Ticket::calculateFee(TimePoint exitTime) const
-{
-    auto duration = std::chrono::duration_cast<std::chrono::hours>(exitTime - entryTime);
-    return hourlyRate * duration.count();
-}
+void close(TimePoint exit, Money paidFee) {}
 
-void Ticket::close(TimePoint exitTime)
-{
-    this->exitTime = exitTime;
-    paidAmount = calculateFee(exitTime);
-    status = TicketStatus::Closed;
-}
