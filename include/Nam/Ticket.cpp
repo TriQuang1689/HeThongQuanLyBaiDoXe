@@ -1,13 +1,9 @@
 #include "Ticket.h"
 
-Ticket::Ticket(std::string id, std::string plate, VehicleType type, 
+Ticket::Ticket(std::string id, std::string plate, string owner, VehicleType type, 
     std::string slot, TimePoint entry, Money rate)
-    : ticketId(std::move(id)), licensePlate(std::move(plate)), vehicleType(type),
-      slotId(std::move(slot)), entryTime(entry), hourlyRate(rate), status(TicketStatus::Open)
-{}
-
-Ticket();
-~Ticket();
+    : ticketId(std::move(id)), licensePlate(std::move(plate)), ownerName(std::move(owner)),
+    vehicleType(type), slotId(std::move(slot)), entryTime(entry), hourlyRate(rate) {}
 
 string Ticket::getTicketId() const { return ticketId; }
 
@@ -25,7 +21,19 @@ Money Ticket::getHourlyRate() const { return hourlyRate; }
 
 Money Ticket::getFee() const { return fee;}
 
-bool isClosed() const { return closed;}
+bool Ticket::isClosed() const { return closed;}
 
-void close(TimePoint exit, Money paidFee) {}
+void Ticket::close(TimePoint exit, Money paidFee)
+{
+    if (closed) {
+        throw InvalidTicketException("Ticket " + ticketId + " da duoc dong truoc do");
+    }
+    if (exit < entryTime) {
+        throw InvalidTicketException("Thoi gian ra khong the truoc thoi gian vao");
+    }
+
+    exitTime = exit;
+    fee = paidFee;
+    closed = true;
+}
 
