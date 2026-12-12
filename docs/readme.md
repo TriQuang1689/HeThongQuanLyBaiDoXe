@@ -29,6 +29,7 @@ Chương trình là ứng dụng Console viết bằng **C++20**, mô hình hóa
 QuanLyBaiDoXe/
 ├── CMakeLists.txt
 ├── README.md
+├── main.cpp                      # TV 4: Diem vao chuong trinh & menu console
 ├── include/                      # 16 tep tieu de (.h)
 │   ├── KieuDuLieu.h              # Header-only: TienTe, MocThoiGian, 3 enum
 │   ├── NgoaiLe.h                 # Header-only: 4 lop ngoai le runtime_error
@@ -38,8 +39,7 @@ QuanLyBaiDoXe/
 │   ├── ViTriDo.h, VeGuiXe.h, DangKyVeThang.h
 │   ├── TinhPhiTheoGio.h, TinhPhiCoTranNgay.h
 │   └── BaiDoXe.h                 # Giao dien dung chung cho 4 thanh vien
-├── src/                          # 17 tep cai dat (.cpp)
-│   ├── main.cpp
+├── src/                          # 16 tep cai dat (.cpp)
 │   ├── ViTriDo.cpp, VeGuiXe.cpp
 │   ├── PhuongTien.cpp, OTo.cpp, XeTai.cpp, MoTo.cpp
 │   ├── NguoiDung.cpp, NhanVienQuanLy.cpp, KhachHang.cpp, DangKyVeThang.cpp
