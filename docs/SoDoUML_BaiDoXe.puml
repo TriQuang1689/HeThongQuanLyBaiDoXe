@@ -1,0 +1,232 @@
+@startuml SoDoUML_BaiDoXe_ThucTe
+title HỆ THỐNG QUẢN LÝ BÃI ĐỖ XE — C++20 OOP (BẢN CHỐT)
+
+top to bottom direction
+hide empty members
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam padding 3
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam ArrowColor #334155
+skinparam ArrowThickness 1.2
+skinparam ArrowFontSize 9
+skinparam class {
+    BackgroundColor #F8FAFC
+    BorderColor #475569
+    FontColor #0F172A
+    BackgroundColor<<Manager>> #EFF6FF
+    BorderColor<<Manager>> #2563EB
+    BackgroundColor<<Strategy>> #FEFCE8
+    BorderColor<<Strategy>> #CA8A04
+    BackgroundColor<<Exception>> #FFF1F2
+    BorderColor<<Exception>> #E11D48
+}
+
+class BaiDoXe <<Manager>> {
+    - danhSachViTri : vector<ViTriDo>
+    - xeDangGui : unordered_map<string, unique_ptr<PhuongTien>>
+    - danhSachVe : vector<VeGuiXe>
+    - danhSachVeThang : vector<DangKyVeThang>
+    - chienLuocTinhPhiGio : unique_ptr<IChienLuocTinhPhi>
+    - duongDanDuLieu : string
+    --
+    + BaiDoXe(unique_ptr<IChienLuocTinhPhi>, string)
+    + datChienLuocTinhPhiGio(unique_ptr<IChienLuocTinhPhi>) : void
+    + themViTri(string, LoaiPhuongTien) : void
+    + tiepNhanXe(NguoiDung, unique_ptr<PhuongTien>, MocThoiGian) : string
+    + traXe(NguoiDung, string, MocThoiGian) : TienTe
+    + traXeMatVe(NguoiDung, string, MocThoiGian) : TienTe
+    + huyVe(NguoiDung, string) : void
+    + dangKyVeThang(NguoiDung, KhachHang, PhuongTien, int, MocThoiGian) : string
+    + giaHanVeThang(NguoiDung, string, int) : TienTe
+    + kiemTraVeThangConHan(string, MocThoiGian) : bool
+    + xemThongTinVeThang(NguoiDung, string) : optional<DangKyVeThang>
+    + xemLichSuXe(NguoiDung, string) : vector<VeGuiXe>
+    + thongKeDoanhThu(NguoiDung, KyThongKe, MocThoiGian) : TienTe
+    + luuDuLieuCSV() : void
+    + docDuLieuCSV() : void
+}
+
+class ViTriDo {
+    - maViTri : string
+    - loaiChoPhep : LoaiPhuongTien
+    - xeHienTai : PhuongTien* = nullptr
+    --
+    + ViTriDo(string, LoaiPhuongTien)
+    + conTrong() : bool
+    + ganXe(PhuongTien&) : void
+    + giaiPhongXe() noexcept : void
+}
+
+class VeGuiXe {
+    - maVe : string
+    - bienSo : string
+    - loaiXe : LoaiPhuongTien
+    - maViTri : string
+    - gioVao : MocThoiGian
+    - gioRa : optional<MocThoiGian>
+    - donGiaGio : TienTe
+    - phiGuiXe : TienTe = 0
+    - dungVeThang : bool = false
+    - trangThai : TrangThaiVe = DANG_GUI
+    --
+    + dongVe(MocThoiGian, TienTe) : void
+    + huyVe() : void
+    + layTrangThai() : TrangThaiVe
+}
+
+class DangKyVeThang {
+    - maDangKy : string
+    - bienSo : string
+    - maKhachHang : string
+    - loaiXe : LoaiPhuongTien
+    - ngayBatDau : MocThoiGian
+    - ngayHetHan : MocThoiGian
+    - phiThang : TienTe
+    --
+    + conHieuLuc(MocThoiGian) : bool
+    + sapHetHan(MocThoiGian, int = 3) : bool
+    + giaHan(int, TienTe) : void
+}
+
+abstract class PhuongTien {
+    - bienSo : string
+    - tenChuXe : string
+    --
+    + virtual ~PhuongTien() = default
+    + {abstract} layLoaiXe() : LoaiPhuongTien
+    + {abstract} layDonGiaGio() : TienTe
+    + {abstract} layDonGiaThang() : TienTe
+    + {static} chuanHoaBienSo(string) : string
+}
+
+class OTo {
+    + layLoaiXe() : LoaiPhuongTien
+    + layDonGiaGio() : TienTe
+    + layDonGiaThang() : TienTe
+}
+
+class XeTai {
+    + layLoaiXe() : LoaiPhuongTien
+    + layDonGiaGio() : TienTe
+    + layDonGiaThang() : TienTe
+}
+
+class MoTo {
+    + layLoaiXe() : LoaiPhuongTien
+    + layDonGiaGio() : TienTe
+    + layDonGiaThang() : TienTe
+}
+
+abstract class NguoiDung {
+    - maNguoiDung : string
+    - hoTen : string
+    --
+    + virtual ~NguoiDung() = default
+    + {abstract} coQuyenQuanLy() : bool
+    + {abstract} duocXemBienSo(string) : bool
+}
+
+class NhanVienQuanLy {
+    - caLamViec : string
+    --
+    + coQuyenQuanLy() : bool
+    + duocXemBienSo(string) : bool
+}
+
+class KhachHang {
+    - soDienThoai : string
+    - danhSachBienSo : vector<string>
+    --
+    + themBienSo(string) : void
+    + coQuyenQuanLy() : bool
+    + duocXemBienSo(string) : bool
+}
+
+interface IChienLuocTinhPhi <<Strategy>> {
+    + virtual ~IChienLuocTinhPhi() = default
+    + {abstract} tinhPhi(VeGuiXe, MocThoiGian) : TienTe
+}
+
+class TinhPhiTheoGio {
+    + tinhPhi(VeGuiXe, MocThoiGian) : TienTe
+}
+
+class TinhPhiCoTranNgay {
+    - soGioTran : long long = 10
+    --
+    + TinhPhiCoTranNgay(long long = 10)
+    + tinhPhi(VeGuiXe, MocThoiGian) : TienTe
+}
+
+class "std::runtime_error" as RuntimeError <<Exception>>
+class LoiHetCho <<Exception>>
+class LoiVeKhongHopLe <<Exception>>
+class LoiKhongDuQuyen <<Exception>>
+class LoiDuLieuKhongHopLe <<Exception>>
+
+enum LoaiPhuongTien {
+    O_TO
+    XE_TAI
+    MO_TO
+}
+
+enum TrangThaiVe {
+    DANG_GUI
+    DA_THANH_TOAN
+    DA_HUY
+}
+
+enum KyThongKe {
+    THEO_NGAY
+    THEO_THANG
+    THEO_NAM
+}
+
+' ===== PHÂN BỔ 4 HƯỚNG TỪ BAIDOXE (TRÁNH CHỒNG MŨI TÊN) =====
+' Hướng TRÊN: Phân quyền người dùng
+BaiDoXe .up.> NguoiDung : phân quyền
+NguoiDung <|-up- NhanVienQuanLy
+NguoiDung <|-up- KhachHang
+
+' Hướng TRÁI: Chiến lược tính phí lượt
+BaiDoXe "1" *-left- "1" IChienLuocTinhPhi : tính phí lượt
+IChienLuocTinhPhi <|.down. TinhPhiTheoGio
+IChienLuocTinhPhi <|.down. TinhPhiCoTranNgay
+
+' Hướng PHẢI: Vé lượt & Vé tháng
+BaiDoXe "1" *-right- "0..*" VeGuiXe : lịch sử vé
+BaiDoXe "1" *-right- "0..*" DangKyVeThang : vé tháng
+VeGuiXe -[hidden]down- DangKyVeThang
+
+' Hướng DƯỚI: Tam giác BaiDoXe - ViTriDo - PhuongTien
+BaiDoXe "1" *-down- "1..*" ViTriDo : vị trí
+BaiDoXe "1" *-down- "0..*" PhuongTien : xe đang gửi
+ViTriDo "0..1" -right-> "0..1" PhuongTien : đang đỗ
+
+PhuongTien <|-down- OTo
+PhuongTien <|-down- XeTai
+PhuongTien <|-down- MoTo
+
+' Nhánh ngoại lệ & Enum nằm gọn bên dưới
+RuntimeError <|-down- LoiHetCho
+RuntimeError <|-down- LoiVeKhongHopLe
+RuntimeError <|-down- LoiKhongDuQuyen
+RuntimeError <|-down- LoiDuLieuKhongHopLe
+
+TinhPhiTheoGio -[hidden]down- RuntimeError
+DangKyVeThang -[hidden]down- LoaiPhuongTien
+LoaiPhuongTien -[hidden]down- TrangThaiVe
+TrangThaiVe -[hidden]down- KyThongKe
+
+legend bottom
+    Tự động lưu CSV sau mỗi giao dịch | Doanh thu = vé lượt + vé tháng | TienTe = long long | MocThoiGian = sys_seconds
+endlegend
+
+@enduml
