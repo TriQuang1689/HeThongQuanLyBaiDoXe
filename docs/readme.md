@@ -93,6 +93,6 @@ cmake --build build
 | Thành viên | Họ và tên | Phân hệ phụ trách (~25%) | Tệp `BaiDoXe` đảm nhận |
 | :--- | :--- | :--- | :--- |
 | **TV 1 (Nhóm trưởng)** | Quang Minh Trí | Quản lý bãi, vị trí & Luồng Vào – Ra – Hủy vé; khung build & UML | `src/BaiDoXe_VaoRa.cpp` |
-| **TV 2** | [Điền họ tên] | Phương tiện, Biểu giá & Tính phí lượt / mất vé | `src/BaiDoXe_TinhPhi.cpp` |
-| **TV 3** | [Điền họ tên] | Quản lý Vé tháng & Phân quyền người dùng | `src/BaiDoXe_VeThang.cpp` |
-| **TV 4** | [Điền họ tên] | Tra cứu lịch sử, Thống kê doanh thu & Lưu trữ CSV; `main.cpp` | `src/BaiDoXe_ThongKeCSV.cpp` |
+| **TV 2** | Đặng Hoàng Tân | Phương tiện, Biểu giá & Tính phí lượt / mất vé | `src/BaiDoXe_TinhPhi.cpp` |
+| **TV 3** | Nguyễn Hữu Nam | Quản lý Vé tháng & Phân quyền người dùng | `src/BaiDoXe_VeThang.cpp` |
+| **TV 4** | Lê Nguyễn Gia Bảo | Tra cứu lịch sử, Thống kê doanh thu & Lưu trữ CSV; `main.cpp` | `src/BaiDoXe_ThongKeCSV.cpp` |
